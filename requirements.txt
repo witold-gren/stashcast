@@ -1,5 +1,6 @@
 django>=6.0
 huey>=2.5.5
+gunicorn>=23.0.0
 # yt-dlp needs to stay current: YouTube changes its player regularly and an
 # outdated build fails with 'HTTP Error 403: Forbidden' during download.
 yt-dlp>=2026.8.19

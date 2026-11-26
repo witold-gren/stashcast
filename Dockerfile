@@ -68,5 +68,6 @@ RUN SECRET_KEY="dummy" ALLOWED_HOSTS="dummy" STASHCAST_USER_TOKEN="dummy" python
 # Make setup executable (contains migrations/NLTK data)
 RUN chmod +x setup.sh
 
-# Run setup (migrations, NLTK) and start Django server
-CMD ["bash", "-c", "pwd && ls -la && ./setup.sh && python manage.py runserver 0.0.0.0:8000"]
+# Run setup (migrations, NLTK) and start Django under gunicorn (settings in gunicorn.conf.py).
+# exec hands PID 1 to gunicorn so "docker stop" shuts it down cleanly instead of killing it.
+CMD ["bash", "-c", "./setup.sh && exec gunicorn -c gunicorn.conf.py stashcast.wsgi:application"]
