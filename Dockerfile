@@ -68,6 +68,11 @@ RUN SECRET_KEY="dummy" ALLOWED_HOSTS="dummy" STASHCAST_USER_TOKEN="dummy" python
 # Make setup executable (contains migrations/NLTK data)
 RUN chmod +x setup.sh
 
-# Run setup (migrations, NLTK) and start Django under gunicorn (settings in gunicorn.conf.py).
+# Run setup (migrations, NLTK), refresh static files and start Django under gunicorn
+# (settings in gunicorn.conf.py).
+# collectstatic runs again at start because /app/staticfiles is a named volume shared with
+# Caddy: Docker fills a named volume from the image only when it is first created, so after
+# a rebuild with a newer django-unfold Caddy kept serving the old JS/CSS against the new
+# templates ("Alpine.$persist is not a function"). --clear drops files of the old version.
 # exec hands PID 1 to gunicorn so "docker stop" shuts it down cleanly instead of killing it.
-CMD ["bash", "-c", "./setup.sh && exec gunicorn -c gunicorn.conf.py stashcast.wsgi:application"]
+CMD ["bash", "-c", "./setup.sh && python manage.py collectstatic --noinput --clear && exec gunicorn -c gunicorn.conf.py stashcast.wsgi:application"]
